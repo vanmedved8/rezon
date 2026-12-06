@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""Rebuild the methodology PDF from the print-only HTML copy."""
+"""Rebuild the methodology PDF from the live methodology page."""
 
-from pathlib import Path
+import os
+import platform
 import subprocess
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SOURCE = ROOT / "methodology" / "_print_n.html"
+SOURCE = ROOT / "methodology" / "index.html"
 OUTPUT = ROOT / "rezon-methodology.pdf"
-CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
-if not CHROME.exists():
+if platform.system() == "Windows":
+    candidates = [
+        Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(os.environ.get("LOCALAPPDATA", "")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Microsoft" / "Edge" / "Application" / "msedge.exe",
+    ]
+    CHROME = next((p for p in candidates if p.exists()), None)
+else:
+    CHROME = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+
+if CHROME is None or not CHROME.exists():
     raise SystemExit(f"Chrome not found: {CHROME}")
 
 subprocess.run(
